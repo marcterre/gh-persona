@@ -1,2 +1,7 @@
 node_modules/**
 *.vsix
+dist/**
+install.sh
+.gitignore
+install.ps1
+.gitattributes
