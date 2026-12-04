@@ -51,11 +51,22 @@ Afterwards reload each open window: `Ctrl+Shift+P` → **Developer: Reload Windo
 
 ### What the installer does
 
-1. checks for the GitHub CLI (`gh`) and Node.js and offers to install them (Homebrew on macOS, winget on Windows),
-2. builds the extension,
-3. installs it into VS Code and Cursor (whichever is installed – using each app's own CLI by full path, because on some machines `code` actually belongs to Cursor),
-4. offers to sign in your GitHub accounts (browser login with a one-time code, the script never sees a password or token),
-5. makes Git use the active account for HTTPS remotes.
+1. asks where to install the extension – if both IDEs are found:
+
+   ```
+   Install into:
+     1) VS Code
+     2) Cursor
+     3) Both
+   Choose 1-3 [3]:
+   ```
+
+   (`update` and `uninstall` ask the same way; with only one IDE installed there is no question),
+2. checks for the GitHub CLI (`gh`) and Node.js and offers to install them (Homebrew on macOS, winget on Windows),
+3. builds the extension,
+4. installs it into the chosen IDE(s) – using each app's own CLI by full path, because on some machines `code` actually belongs to Cursor,
+5. offers to sign in your GitHub accounts (browser login with a one-time code, the script never sees a password or token),
+6. makes Git use the active account for HTTPS remotes.
 
 **Add another account** later: click the status bar entry → *Add account…*, or run the installer again.
 

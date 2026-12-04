@@ -54,6 +54,34 @@ function Find-Ides {
   return $found
 }
 
+# Lets the user pick which of the found IDEs to use.
+# Only one IDE found, or not interactive: uses all found IDEs without asking.
+function Select-Ides($Ides, [string]$Verb) {
+  $Ides = @($Ides)
+  $count = $Ides.Count
+  if ($count -eq 1 -or -not [Environment]::UserInteractive -or [Console]::IsInputRedirected) {
+    Write-Ok "$($Verb): $(($Ides | ForEach-Object { $_.Name }) -join ', ')"
+    return $Ides
+  }
+  $all = $count + 1
+  $allLabel = if ($count -eq 2) { 'Both' } else { 'All' }
+  Write-Host ''
+  Write-Step "$($Verb):"
+  for ($i = 0; $i -lt $count; $i++) { Write-Host "  $($i + 1)) $($Ides[$i].Name)" }
+  Write-Host "  $all) $allLabel"
+  while ($true) {
+    $choice = Read-Host "Choose 1-$all [$all]"
+    if ([string]::IsNullOrWhiteSpace($choice)) { $choice = "$all" }
+    $n = 0
+    if ([int]::TryParse($choice, [ref]$n) -and $n -ge 1 -and $n -le $all) { break }
+    Write-Warn "Please enter a number between 1 and $all."
+  }
+  if ($n -ne $all) { $Ides = @($Ides[$n - 1]) }
+  Write-Ok "$($Verb): $(($Ides | ForEach-Object { $_.Name }) -join ', ')"
+  Write-Host ''
+  return $Ides
+}
+
 # ------------------------------------------------------------------ prerequisites
 function Ensure-Tool([string]$Cmd, [string]$WingetId, [string]$Why) {
   $existing = Get-Command $Cmd -ErrorAction SilentlyContinue
@@ -135,7 +163,7 @@ function Show-Finish {
 # ------------------------------------------------------------------ main
 switch ($Command.ToLower()) {
   'install' {
-    $ides = Find-Ides
+    $ides = Select-Ides (Find-Ides) 'Install into'
     Ensure-Tool 'gh' 'GitHub.cli' 'needed to store and switch accounts'
     Ensure-Tool 'node' 'OpenJS.NodeJS.LTS' 'needed to build the extension'
     Build-Extension
@@ -144,7 +172,7 @@ switch ($Command.ToLower()) {
     Show-Finish
   }
   'update' {
-    $ides = Find-Ides
+    $ides = Select-Ides (Find-Ides) 'Update in'
     Write-Step 'Updating source...'
     git -C $ScriptDir pull --ff-only
     if ($LASTEXITCODE -ne 0) { Fail 'git pull failed.' }
@@ -154,7 +182,7 @@ switch ($Command.ToLower()) {
     Show-Finish
   }
   'uninstall' {
-    Uninstall-FromIdes (Find-Ides)
+    Uninstall-FromIdes (Select-Ides (Find-Ides) 'Remove from')
   }
   { $_ -in 'help', '-h', '--help' } {
     Get-Content $PSCommandPath -TotalCount 6 | ForEach-Object { $_ -replace '^# ?', '' }

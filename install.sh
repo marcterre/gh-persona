@@ -48,6 +48,36 @@ detect_ides() {
   [[ ${#IDE_CLIS[@]} -gt 0 ]] || fail "Neither VS Code nor Cursor found in /Applications or ~/Applications."
 }
 
+ide_list() { local IFS=","; local s="${IDE_NAMES[*]}"; printf '%s\n' "${s//,/, }"; }
+
+# choose_ides "Install into" – lets the user pick which of the found IDEs to use.
+# Only one IDE found, or not interactive: uses all found IDEs without asking.
+choose_ides() {
+  local verb="$1" count=${#IDE_NAMES[@]} i choice
+  if [[ $count -eq 1 || ! -t 0 ]]; then
+    ok "$verb: $(ide_list)"
+    return
+  fi
+  local all=$((count + 1)) all_label="All"
+  [[ $count -eq 2 ]] && all_label="Both"
+  echo
+  bold "$verb:"
+  for i in "${!IDE_NAMES[@]}"; do echo "  $((i + 1))) ${IDE_NAMES[$i]}"; done
+  echo "  $all) $all_label"
+  while true; do
+    read -r -p "Choose 1-$all [$all]: " choice
+    choice="${choice:-$all}"
+    [[ "$choice" =~ ^[0-9]+$ ]] && (( choice >= 1 && choice <= all )) && break
+    warn "Please enter a number between 1 and $all."
+  done
+  if (( choice != all )); then
+    IDE_NAMES=("${IDE_NAMES[$((choice - 1))]}")
+    IDE_CLIS=("${IDE_CLIS[$((choice - 1))]}")
+  fi
+  ok "$verb: $(ide_list)"
+  echo
+}
+
 # ------------------------------------------------------------------ prerequisites
 ensure_tool() {
   local cmd="$1" formula="$2" why="$3"
@@ -129,6 +159,7 @@ finish() {
 case "${1:-install}" in
   install)
     detect_ides
+    choose_ides "Install into"
     ensure_tool gh gh "needed to store and switch accounts"
     ensure_tool node node "needed to build the extension"
     build
@@ -138,6 +169,7 @@ case "${1:-install}" in
     ;;
   update)
     detect_ides
+    choose_ides "Update in"
     bold "Updating source…"
     git -C "$SCRIPT_DIR" pull --ff-only
     ensure_tool node node "needed to build the extension"
@@ -147,6 +179,7 @@ case "${1:-install}" in
     ;;
   uninstall)
     detect_ides
+    choose_ides "Remove from"
     uninstall
     ;;
   -h|--help|help)
