@@ -1,0 +1,98 @@
+{
+  "name": "gh-persona",
+  "displayName": "GH Persona",
+  "description": "Switch between multiple GitHub accounts from the status bar – including Git credentials, commit identity and optional SSH key.",
+  "version": "0.3.0",
+  "publisher": "local",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "SCM Providers",
+    "Other"
+  ],
+  "keywords": [
+    "github",
+    "account",
+    "switch",
+    "multiple accounts",
+    "gh"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "ghPersona.switch",
+        "title": "Switch GitHub account",
+        "category": "GH Persona",
+        "icon": "$(github)"
+      },
+      {
+        "command": "ghPersona.add",
+        "title": "Add GitHub account (one-time sign-in)",
+        "category": "GH Persona"
+      },
+      {
+        "command": "ghPersona.remove",
+        "title": "Sign out GitHub account",
+        "category": "GH Persona"
+      },
+      {
+        "command": "ghPersona.refresh",
+        "title": "Refresh status",
+        "category": "GH Persona"
+      }
+    ],
+    "configuration": {
+      "title": "GH Persona",
+      "properties": {
+        "ghPersona.accounts": {
+          "type": "object",
+          "default": {},
+          "markdownDescription": "Optional settings per GitHub login. Example:\n```json\n{\n  \"my-personal-login\": { \"name\": \"Jane Doe\", \"email\": \"jane@example.com\" },\n  \"my-work-login\": { \"email\": \"jane@company.com\", \"sshKey\": \"~/.ssh/id_ed25519_work\" }\n}\n```\n`name`/`email` override the commit identity (default: profile name and GitHub noreply address). `sshKey` is used for repositories with an SSH remote.",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "git user.name for this account"
+              },
+              "email": {
+                "type": "string",
+                "description": "git user.email for this account"
+              },
+              "sshKey": {
+                "type": "string",
+                "description": "Path to the private SSH key for this account (only needed for SSH remotes)"
+              }
+            }
+          }
+        },
+        "ghPersona.gitIdentityScope": {
+          "type": "string",
+          "enum": [
+            "global",
+            "workspace",
+            "off"
+          ],
+          "enumDescriptions": [
+            "Set user.name/user.email globally (applies to all repositories)",
+            "Set them only in the repositories of the current workspace",
+            "Do not touch the commit identity"
+          ],
+          "default": "global",
+          "description": "Where the commit identity (user.name / user.email) is set when switching accounts."
+        },
+        "ghPersona.ghPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the GitHub CLI (gh). Leave empty for auto-detection."
+        }
+      }
+    }
+  }
+}
